@@ -140,6 +140,58 @@ python3 tests/smoke_test.py
 
 O smoke test cria registros descartáveis de teste (use um schema de desenvolvimento), verifica as validações, normalização, filtros, código duplicado, preparação nos limites, cancelamento, reabertura da agenda e duas solicitações simultâneas ao mesmo veículo. O GitHub Actions restaura, compila, inicializa Oracle Free com o script SQL, executa os testes e compila o React.
 
-## Limitações e próximos passos
+## Decisões técnicas
 
-A prova dispensa autenticação, autorização e deploy. A API deve permanecer em ambiente local: dados dos clientes não devem ser expostos publicamente. Em produção, priorizar autenticação, autorização por unidade, LGPD e mascaramento de contatos, paginação, auditoria administrativa, monitoramento, retries apropriados, tratamento de falhas transitórias e evolução versionada do schema; incluir feriados/expedientes especiais e políticas de cancelamento administrativo. O health check verifica o processo HTTP, não a disponibilidade do banco. Estados concluído/não compareceu são melhorias opcionais não implementadas.
+- Separação de responsabilidades entre Controllers, Services, Interfaces,
+  DTOs e Entities, facilitando a manutenção e a realização de testes.
+- Utilização do Entity Framework Core para persistência e comunicação
+  com o banco de dados Oracle.
+- Centralização das regras de negócio na camada de serviços, garantindo
+  que as validações não dependam do frontend.
+- Controle de concorrência por meio de transações e bloqueios no banco
+  de dados (SELECT FOR UPDATE), evitando agendamentos simultâneos
+  conflitantes para o mesmo veículo.
+- Persistência de datas em UTC, considerando o fuso horário de cada
+  concessionária durante as validações de agendamento.
+- Padronização das respostas de erro utilizando ProblemDetails e
+  códigos de status HTTP apropriados.
+- Utilização do React com Vite para construção de uma interface simples
+  e integrada à API.
+- Utilização do Docker Compose para facilitar a configuração
+  do ambiente de banco de dados.
+- Configuração do GitHub Actions para compilação e execução
+  automatizada dos testes.
+
+## Limitações conhecidas
+
+- A aplicação não possui autenticação e autorização de usuários,
+  conforme o escopo definido.
+- As configurações das concessionárias são realizadas diretamente
+  no banco de dados, sem uma interface administrativa.
+- Não há suporte a feriados ou horários especiais de funcionamento.
+- O fluxo de agendamentos contempla apenas os estados Scheduled
+  e Cancelled.
+- A listagem de registros não possui paginação.
+- Não há um mecanismo de consolidação de clientes duplicados.
+- Não foram implementadas notificações por e-mail ou SMS.
+- O frontend não possui testes automatizados de ponta a ponta.
+- A criação do schema é realizada por meio de um script SQL
+  versionado, sem migrations automatizadas.
+
+## Próximas etapas
+
+Em uma próxima etapa de desenvolvimento, seriam priorizadas:
+
+1. Implementação de autenticação e autorização por perfil de usuário
+   e concessionária.
+2. Criação de uma interface administrativa para gerenciamento
+   das regras de agendamento.
+3. Ampliação da cobertura de testes, incluindo testes de ponta
+   a ponta e cenários de alta concorrência.
+4. Implementação de paginação e otimização das consultas.
+5. Adequação ao tratamento e à proteção de dados pessoais,
+   considerando os requisitos da LGPD.
+6. Implementação de migrations para evolução do banco de dados.
+7. Configuração de observabilidade, logs estruturados,
+   métricas e monitoramento.
+8. Preparação da aplicação para implantação em produção.
