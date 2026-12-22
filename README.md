@@ -17,7 +17,7 @@ Na raiz do repositório, inicie o Oracle Free 23, aguarde o healthcheck e execut
 
 ```bash
 docker compose up -d --wait --wait-timeout 300
-docker compose exec -T oracle sqlplus -s 'testdrive/TestdriveLocal123@//localhost:1521/FREEPDB1' @/schema.sql
+docker compose exec -T oracle sqlplus -s "testdrive/TestdriveLocal123@//localhost:1521/FREEPDB1" "@/schema.sql"
 ```
 
 O script [Data/schema.sql](Data/schema.sql) é o schema inicial versionado; cria tabelas, chaves, índices, constraints e duas concessionárias com veículos de exemplo. Não há dependência de PostgreSQL. Após o primeiro uso, os dados ficam no volume do Oracle; não execute novamente o script em um banco já inicializado. Para um Oracle existente, execute o mesmo script via SQL*Plus no schema da aplicação, com permissão de criação de tabelas.
