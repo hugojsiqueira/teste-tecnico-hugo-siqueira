@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:5080
+@dealer = 11111111-1111-4111-8111-111111111111
+@vehicle = 33333333-3333-4333-8333-333333333333
+@appointment = 00000000-0000-0000-0000-000000000000
+# Ajuste a data para um dia aberto entre a antecedência mínima e o limite máximo.
+@startLocal = 2026-12-23T10:00:00
+
+### Unidades e políticas
+GET {{baseUrl}}/api/dealerships
+
+### Veículos disponíveis
+GET {{baseUrl}}/api/vehicles?dealershipId={{dealer}}&available=true
+
+### Cadastrar veículo
+POST {{baseUrl}}/api/vehicles
+Content-Type: application/json
+
+{
+  "dealershipId": "{{dealer}}",
+  "brand": "Toyota",
+  "model": "Yaris",
+  "year": 2025,
+  "code": "YAR-001",
+  "isAvailable": true
+}
+
+### Nova reserva
+POST {{baseUrl}}/api/appointments
+Content-Type: application/json
+
+{
+  "dealershipId": "{{dealer}}",
+  "vehicleId": "{{vehicle}}",
+  "customerName": "Cliente de teste",
+  "phone": "(91) 99999-9999",
+  "email": "cliente@example.com",
+  "startLocal": "{{startLocal}}",
+  "durationMinutes": 30
+}
+
+### Lista filtrada
+GET {{baseUrl}}/api/appointments?dealershipId={{dealer}}&status=Scheduled
+
+### Consultar um agendamento
+GET {{baseUrl}}/api/appointments/{{appointment}}
+
+### Cancelar (substitua o ID acima)
+POST {{baseUrl}}/api/appointments/{{appointment}}/cancel
+Content-Type: application/json
+
+{
+  "reason": "Cliente solicitou reagendamento"
+}
